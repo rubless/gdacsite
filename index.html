@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신성 아카데미의 신 없는 사제</title>
+    <style>
+        /* ===== 기본 초기화 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: #f5f0e8;
+            color: #1a1a1a;
+        }
+
+        /* ===== 메인 화면 (인트로) ===== */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f5f0e8;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #intro-screen .main-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        #intro-screen .sub-title {
+            font-size: 1rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            opacity: 0.8;
+        }
+
+        #intro-screen .enter-btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-family: 'Georgia', serif;
+            background-color: #1a1a1a;
+            color: #f5f0e8;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #intro-screen .enter-btn:hover {
+            background-color: transparent;
+            color: #1a1a1a;
+        }
+
+        /* ===== 본문 ===== */
+        #main-content {
+            display: none;
+        }
+
+        /* ===== 상단 네비게이션 (반응형) ===== */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: rgba(26, 26, 26, 0.7);
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0;
+            z-index: 1000;
+        }
+
+        nav a {
+            color: #f5f0e8;
+            text-decoration: none;
+            padding: 16px 24px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+
+        nav a:hover,
+        nav a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            nav a {
+                padding: 12px 14px;
+                font-size: 0.78rem;
+                letter-spacing: 0.5px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav a {
+                padding: 10px 10px;
+                font-size: 0.72rem;
+                letter-spacing: 0;
+            }
+        }
+
+        /* ===== 탭 콘텐츠 영역 ===== */
+        .tab-content {
+            display: none;
+            min-height: calc(100vh - 52px - 120px);
+            margin-top: 52px;
+            padding: 80px 40px;
+            text-align: center;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-content .preparing {
+            font-size: 2rem;
+            margin-top: 100px;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content {
+                padding: 60px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-content {
+                padding: 50px 12px;
+            }
+        }
+
+        /* ===== 소개 텍스트 박스 ===== */
+        .intro-box {
+            max-width: 700px;
+            margin: 0 auto 60px auto;
+            background-color: rgba(26, 26, 26, 0.06);
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            border-radius: 8px;
+            padding: 30px 35px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .intro-box .speaker {
+            font-size: 0.8rem;
+            opacity: 0.5;
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .intro-box .intro-text {
+            font-size: 1rem;
+            font-style: italic;
+        }
+
+        .intro-box .spoiler-warning {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            font-style: normal;
+            color: #b33a3a;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .intro-box {
+                padding: 22px 20px;
+                margin-bottom: 40px;
+            }
+            .intro-box .intro-text {
+                font-size: 0.93rem;
+            }
+        }
+
+        /* ===== 삼각형 네비게이션 ===== */
+        .triangle-nav {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px auto;
+        }
+
+        .triangle-nav svg {
+            max-width: 500px;
+            width: 80%;
+            height: auto;
+        }
+
+        .triangle-nav svg .tri-piece {
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .triangle-nav svg .tri-piece:hover {
+            opacity: 0.75;
+        }
+
+        .triangle-nav svg text {
+            pointer-events: none;
+            font-family: 'Georgia', serif;
+            font-size: 14px;
+            fill: #ffffff;
+            font-weight: bold;
+        }
+
+        /* ===== 하위 페이지 ===== */
+        .sub-page {
+            display: none;
+            min-height: calc(100vh - 52px - 120px);
+            margin-top: 52px;
+            padding: 80px 40px;
+            text-align: center;
+        }
+
+        .sub-page.active {
+            display: block;
+        }
+
+        .sub-page .back-btn {
+            display: inline-block;
+            margin-bottom: 40px;
+            padding: 10px 25px;
+            font-size: 0.85rem;
+            font-family: 'Georgia', serif;
+            background-color: #1a1a1a;
+            color: #f5f0e8;
+            border: 1px solid #1a1a1a;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .sub-page .back-btn:hover {
+            background-color: transparent;
+            color: #1a1a1a;
+        }
+
+        .sub-page .sub-title-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .sub-page {
+                padding: 60px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sub-page {
+                padding: 50px 12px;
+            }
+        }
+
+        /* ===== 카드 그리드 (신과 사제들) ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+            gap: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        @media (max-width: 600px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card-item {
+            background-color: rgba(26, 26, 26, 0.05);
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .card-item:hover {
+            background-color: rgba(26, 26, 26, 0.09);
+        }
+
+        .card-item .card-header {
+            padding: 20px 25px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+            text-align: center;
+        }
+
+        .card-item .card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, padding 0.5s ease;
+            padding: 0 25px;
+        }
+
+        .card-item.open .card-body {
+            max-height: 500px;
+            padding: 0 25px 22px 25px;
+        }
+
+        .card-item .card-body-inner {
+            background-color: #ece6da;
+            border-radius: 6px;
+            padding: 18px 20px;
+        }
+
+        .card-item .card-body p {
+            font-size: 0.9rem;
+            line-height: 1.8;
+            color: #4a4540;
+            text-align: left;
+        }
+
+        /* ===== 슬라이더 ===== */
+        .slider-container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .slider-viewport {
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.4s ease;
+        }
+
+        .slider-slide {
+            min-width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slide-title-box {
+            background-color: rgba(26, 26, 26, 0.06);
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            border-radius: 8px 8px 0 0;
+            padding: 22px 30px;
+            text-align: center;
+        }
+
+        .slide-title-box h3 {
+            font-size: 1.15rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .slide-image-box {
+            width: 100%;
+            border-left: 1px solid rgba(26, 26, 26, 0.15);
+            border-right: 1px solid rgba(26, 26, 26, 0.15);
+            overflow: hidden;
+        }
+
+        .slide-image-box img {
+            width: 100%;
+            display: block;
+        }
+
+        .slide-body-box {
+            background-color: #ece6da;
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            padding: 24px 30px;
+            text-align: left;
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+        }
+
+        .slide-body-box p {
+            font-size: 0.93rem;
+            line-height: 1.85;
+            color: #4a4540;
+            width: 100%;
+        }
+
+        .slider-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            margin-top: 25px;
+        }
+
+        .slider-arrow {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(26, 26, 26, 0.3);
+            background-color: rgba(26, 26, 26, 0.06);
+            color: #1a1a1a;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background-color 0.3s, opacity 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Georgia', serif;
+        }
+
+        .slider-arrow:hover:not(.disabled) {
+            background-color: rgba(26, 26, 26, 0.15);
+        }
+
+        .slider-arrow.disabled {
+            opacity: 0.25;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .slider-indicator {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            letter-spacing: 1px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* ===== 제국과 귀족 레이아웃 ===== */
+        .nobility-layout {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .nobility-top-row {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            position: relative;
+        }
+
+        .nobility-top-row .zone-honor {
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+
+        .zone-royal {
+            width: 280px;
+            height: 280px;
+            border: 2px solid #c5a028;
+            border-radius: 10px;
+            padding: 25px 20px;
+            background-color: rgba(197, 160, 40, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .zone-royal .zone-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #a6880e;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .zone-royal .crest-grid {
+            display: flex;
+            justify-content: center;
+        }
+
+        .zone-honor {
+            width: 280px;
+            height: 280px;
+            border: 2px solid #999999;
+            border-radius: 10px;
+            padding: 25px 20px;
+            background-color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .zone-honor .zone-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555555;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .zone-honor .zone-sublabel {
+            font-size: 0.78rem;
+            color: #888888;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .zone-honor .crest-grid {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 900px) {
+            .nobility-top-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 25px;
+                position: static;
+            }
+            .nobility-top-row .zone-honor {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .zone-royal,
+            .zone-honor {
+                width: 240px;
+                height: auto;
+                min-height: 240px;
+            }
+        }
+
+        .zone-high {
+            width: 85%;
+            max-width: 780px;
+            border: 2px solid #7b2d8b;
+            border-radius: 10px;
+            padding: 25px 20px;
+            background-color: rgba(123, 45, 139, 0.06);
+        }
+
+        .zone-high .zone-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #7b2d8b;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .zone-high .crest-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            justify-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .zone-high .crest-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .zone-low {
+            width: 95%;
+            max-width: 900px;
+            border: 2px solid #2e7d32;
+            border-radius: 10px;
+            padding: 25px 20px;
+            background-color: rgba(46, 125, 50, 0.06);
+        }
+
+        .zone-low .zone-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2e7d32;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .zone-low .crest-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            justify-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .zone-low .crest-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .crest-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .crest-item .crest-img {
+            width: 90px;
+            height: 90px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            background-color: rgba(26, 26, 26, 0.04);
+        }
+
+        .crest-item .crest-name {
+            font-size: 0.95rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .crest-item .crest-rank {
+            font-size: 0.82rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #4a4540;
+        }
+
+        /* ===== 탭2: 인물 구역 (반응형) ===== */
+        .faction-zone {
+            max-width: 1340px;
+            margin: 0 auto 50px auto;
+            border: 2px solid rgba(26, 26, 26, 0.15);
+            border-radius: 10px;
+            padding: 30px 25px;
+            background-color: rgba(26, 26, 26, 0.03);
+        }
+
+        .faction-zone .faction-label {
+            font-size: 1.15rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+
+        .faction-zone .char-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px 20px;
+            justify-items: center;
+        }
+
+        @media (max-width: 1200px) {
+            .faction-zone .char-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .faction-zone .char-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .faction-zone .char-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px 12px;
+            }
+            .faction-zone {
+                padding: 20px 14px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .faction-zone .char-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .char-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 196px;
+            padding: 22px 14px;
+            background-color: rgba(26, 26, 26, 0.04);
+            border: 1px solid rgba(26, 26, 26, 0.12);
+            border-radius: 10px;
+            transition: background-color 0.3s;
+            cursor: pointer;
+        }
+
+        .char-card:hover {
+            background-color: rgba(26, 26, 26, 0.09);
+        }
+
+        .char-card .char-portrait {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #c5a028;
+            background-color: rgba(26, 26, 26, 0.06);
+        }
+
+        @media (max-width: 600px) {
+            .char-card .char-portrait {
+                width: 90px;
+                height: 90px;
+            }
+        }
+
+        .char-card .char-name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .char-card .char-role {
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: #4a4540;
+        }
+
+        @media (max-width: 600px) {
+            .char-card .char-name {
+                font-size: 0.93rem;
+            }
+            .char-card .char-role {
+                font-size: 0.78rem;
+            }
+        }
+
+        /* ===== 인물 이미지 오버레이 (토글 지원) ===== */
+        .char-image-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .char-image-overlay.active {
+            display: flex;
+        }
+
+        .char-image-overlay img {
+            max-width: 92%;
+            max-height: 92vh;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+
+        .char-image-overlay .overlay-close {
+            position: absolute;
+            top: 20px;
+            right: 28px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+            z-index: 10;
+        }
+
+        .char-image-overlay .overlay-close:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .char-image-overlay .overlay-toggle-hint {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* ===== 탭4: 악 토큰 배치 ===== */
+        .evil-token-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .evil-token-row {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+            .evil-token-row {
+                gap: 25px;
+            }
+        }
+
+        .evil-token {
+            width: 195px;
+            height: 195px;
+            border-radius: 50%;
+            border: 4px solid rgba(26, 26, 26, 0.25);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .evil-token:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .evil-token {
+                width: 140px;
+                height: 140px;
+            }
+        }
+
+        .evil-token .token-label {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 3px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        /* ===== 악 토큰 팝업 ===== */
+        .evil-popup-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .evil-popup-overlay.active {
+            display: flex;
+        }
+
+        .evil-popup {
+            background-color: #f5f0e8;
+            border-radius: 10px;
+            width: 750px;
+            max-width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: row;
+            position: relative;
+        }
+
+        @media (max-width: 700px) {
+            .evil-popup {
+                flex-direction: column;
+            }
+            .evil-popup .popup-image-area {
+                width: 100%;
+                min-height: 250px;
+                border-radius: 10px 10px 0 0;
+            }
+            .evil-popup .popup-info-area {
+                width: 100%;
+            }
+        }
+
+        .evil-popup .popup-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(26, 26, 26, 0.2);
+            background-color: rgba(26, 26, 26, 0.06);
+            color: #1a1a1a;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+            z-index: 10;
+        }
+
+        .evil-popup .popup-close:hover {
+            background-color: rgba(26, 26, 26, 0.15);
+        }
+
+        .evil-popup .popup-image-area {
+            width: 45%;
+            min-height: 380px;
+            background-color: rgba(26, 26, 26, 0.06);
+            border-radius: 10px 0 0 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .evil-popup .popup-image-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .evil-popup .popup-info-area {
+            width: 55%;
+            padding: 30px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .evil-popup .info-section {
+            background-color: rgba(26, 26, 26, 0.05);
+            border: 1px solid rgba(26, 26, 26, 0.12);
+            border-radius: 8px;
+            padding: 20px 22px;
+        }
+
+        .evil-popup .info-section .info-label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #4a4540;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .evil-popup .info-section .info-content {
+            font-size: 0.93rem;
+            line-height: 1.8;
+            color: #1a1a1a;
+        }
+
+        .evil-popup .info-section.tip-section {
+            background-color: rgba(197, 160, 40, 0.08);
+            border: 1px solid rgba(197, 160, 40, 0.25);
+        }
+
+        .evil-popup .info-section.tip-section .info-label {
+            color: #a6880e;
+        }
+
+        /* ===== 탭3: 아카데미 둘러보기 ===== */
+        .academy-section {
+            max-width: 900px;
+            margin: 0 auto 60px auto;
+        }
+
+        .academy-section .section-heading {
+            font-size: 1.5rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            color: #1a1a1a;
+        }
+
+        .faculty-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .faculty-item {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            border: 1px solid rgba(26, 26, 26, 0.15);
+            overflow: hidden;
+            position: relative;
+            background-color: rgba(26, 26, 26, 0.04);
+        }
+
+        .faculty-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .faculty-item .faculty-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 14px 0;
+            background-color: rgba(26, 26, 26, 0.65);
+            color: #f5f0e8;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .faculty-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .academy-map-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .academy-map-wrap img {
+            width: 100%;
+            max-width: 1672px;
+            height: auto;
+            border-radius: 10px;
+            border: 1px solid rgba(26, 26, 26, 0.15);
+        }
+
+        .schedule-tables {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .schedule-tables h3 {
+            font-size: 1.15rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        .schedule-tables table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93rem;
+        }
+
+        .schedule-tables table th,
+        .schedule-tables table td {
+            border: 1px solid rgba(26, 26, 26, 0.18);
+            padding: 12px 16px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .schedule-tables table th {
+            background-color: rgba(26, 26, 26, 0.08);
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .schedule-tables table td {
+            background-color: rgba(26, 26, 26, 0.02);
+            color: #4a4540;
+        }
+
+        .schedule-tables table td.month-cell {
+            font-weight: bold;
+            color: #1a1a1a;
+            background-color: rgba(26, 26, 26, 0.06);
+            width: 80px;
+            vertical-align: top;
+        }
+
+        .schedule-tables table td.event-cell {
+            text-align: left;
+        }
+
+        @media (max-width: 600px) {
+            .schedule-tables table th,
+            .schedule-tables table td {
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+        }
+
+        /* ===== 탭5: 플레이 팁 및 모드 ===== */
+        .tip-section-area {
+            max-width: 900px;
+            margin: 0 auto 60px auto;
+        }
+
+        .tip-section-area .tip-heading {
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            color: #1a1a1a;
+        }
+
+        .tip-section-area .tip-description {
+            font-size: 0.93rem;
+            line-height: 1.8;
+            color: #4a4540;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .tip-section-area table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93rem;
+            table-layout: fixed;
+        }
+
+        .tip-section-area table th,
+        .tip-section-area table td {
+            border: 1px solid rgba(26, 26, 26, 0.18);
+            padding: 12px 16px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .tip-section-area table th {
+            background-color: rgba(26, 26, 26, 0.08);
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+
+        .tip-section-area table td {
+            background-color: rgba(26, 26, 26, 0.02);
+            color: #4a4540;
+        }
+
+        .tip-section-area table td.desc-cell {
+            text-align: left;
+        }
+
+        .tip-section-area table .caution-text {
+            color: #b33a3a;
+            font-weight: bold;
+        }
+
+        .tip-section-area .char-secret-table {
+            table-layout: fixed;
+        }
+
+        .tip-section-area .char-secret-table td {
+            height: 48px;
+            vertical-align: middle;
+            width: 20%;
+        }
+
+        .tip-section-area .char-secret-table td.empty-row {
+            height: 48px;
+            background-color: rgba(26, 26, 26, 0.02);
+        }
+
+        @media (max-width: 600px) {
+            .tip-section-area table th,
+            .tip-section-area table td {
+                padding: 8px 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* ===== 팁 추가 텍스트 영역 ===== */
+        .tip-extra-notes {
+            max-width: 900px;
+            margin: 0 auto 60px auto;
+            text-align: left;
+        }
+
+        .tip-extra-notes .tip-note-item {
+            font-size: 0.93rem;
+            line-height: 1.8;
+            color: #4a4540;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(26, 26, 26, 0.1);
+        }
+
+        .tip-extra-notes .tip-note-item:last-child {
+            border-bottom: none;
+        }
+
+        /* ===== 푸터 (반응형) ===== */
+        footer {
+            background-color: #1a1a1a;
+            color: #f5f0e8;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        footer .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+
+        footer .footer-links a {
+            color: #f5f0e8;
+            text-decoration: none;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        footer .footer-links a:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        footer .credit {
+            font-size: 0.75rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 600px) {
+            footer {
+                padding: 24px 16px;
+            }
+            footer .footer-links {
+                gap: 16px;
+            }
+            footer .footer-links a {
+                font-size: 0.82rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 메인 화면 (인트로) ===== -->
+    <div id="intro-screen">
+        <div class="main-title">신성 아카데미의 신 없는 사제</div>
+        <div class="sub-title">필멸의 존재들이 품은 힘은 신성이요 욕망은 불멸이라</div>
+        <button class="enter-btn" onclick="enterSite()">뒤얽힌 세계에 발 들이기</button>
+    </div>
+
+    <!-- ===== 본문 ===== -->
+    <div id="main-content">
+
+        <!-- 상단 네비게이션 -->
+        <nav>
+            <a href="#" class="active" onclick="showTab('tab1', this)">세계에 대하여</a>
+            <a href="#" onclick="showTab('tab2', this)">세력 탐구하기</a>
+            <a href="#" onclick="showTab('tab3', this)">아카데미 둘러보기</a>
+            <a href="#" onclick="showTab('tab4', this)">어둠 속에 도사린 악</a>
+            <a href="#" onclick="showTab('tab5', this)">플레이 팁 및 모드</a>
+        </nav>
+
+        <!-- 탭1: 세계에 대하여 -->
+        <div id="tab1" class="tab-content active">
+            <div class="intro-box">
+                <div class="speaker">— 생명의 신 —</div>
+                <div class="intro-text">
+                    "알고 있으면 좋은 것들이야. 정보 없이 시작하겠다고 해도 말리지는 않겠지만...<br>
+                    그래도 한번 보는 편이 낫지 않겠어?"
+                </div>
+            </div>
+
+            <div class="triangle-nav">
+                <svg viewBox="0 0 500 450" xmlns="http://www.w3.org/2000/svg">
+                    <polygon class="tri-piece" points="250,10 130,210 370,210" fill="#c0392b" onclick="showSubPage('sub-red')"/>
+                    <text x="250" y="155" text-anchor="middle">신과 사제들</text>
+                    <polygon class="tri-piece" points="120,230 10,430 245,430" fill="#2c6fbb" onclick="showSubPage('sub-blue')"/>
+                    <text x="125" y="375" text-anchor="middle">과거의 발자취</text>
+                    <polygon class="tri-piece" points="380,230 255,430 490,430" fill="#27864e" onclick="showSubPage('sub-green')"/>
+                    <text x="375" y="375" text-anchor="middle">제국과 귀족</text>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 하위 페이지: 신과 사제들 (빨강) -->
+        <div id="sub-red" class="sub-page">
+            <button class="back-btn" onclick="backToTab1()">← 돌아가기</button>
+            <div class="sub-title-text" style="color:#c0392b;">신과 사제들</div>
+
+            <div class="card-grid">
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">신의 인장</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>신과 사제 사이의 신성한 계약을 증명하는 고유한 표식입니다. 인장의 형태와 색채는 각 신의 성질에 따라 제각각이며, 새겨지는 위치는 사제의 역량을 상징합니다. 인장이 손등과 같은 신체 말단부에 위치할수록 강대한 힘을 지닌 사제임을 의미하므로, 이들을 마주할 때는 각별한 주의가 필요합니다. 이는 신의 권능을 빌려오는 통로이자, 신과 소통하는 유일한 창구 역할을 수행합니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">교단</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>특정 신을 추종하는 이들이 결성한 종교적 공동체입니다. 교단의 존재 여부와 규모는 곧 해당 신의 위세를 대변합니다. 위계가 낮은 신들은 신도가 적어 교단을 형성하지 못하는 경우가 많으며, 신의 성향에 따라 의도적으로 교단을 두지 않기도 합니다. 따라서 체계적인 교단을 거느린 신이라면, 그 권능이 상당히 강한 축에 든다는 방증입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">사제</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>신의 선택을 받아 필멸의 육신으로 신성한 힘을 대행하는 존재들입니다. 이들의 권능은 신의 의지에 따라 언제든 회수될 수 있는 한시적인 대여물에 가깝습니다. 그 대가로 대부분의 사제는 자신의 자유보다는 신의 뜻에 따라 살아갑니다...만, 실제로 신이 시시콜콜 이래라저래라 간섭하는 경우는 드뭅니다. 위세가 강한 신일수록 교리 정도만 있는 경우가 많죠.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">신도</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>신을 경배하나 사제의 권능을 부여받지 못한 일반적인 신앙인들을 통칭합니다. 막강한 위세를 지닌 거대 교단의 경우, 이들을 통솔하는 교황이나 추기경 등 체계적인 지도 체계가 확립되기도 합니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">마력</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>세계를 구성하고 움직이는 근원적인 에너지입니다. 마법사가 마법을 발현할 때는 물론, 전사가 육체와 무기를 강화할 때도 반드시 소모됩니다. 고대부터 현대에 이르기까지, 마력은 모든 전투의 향방을 결정짓는 핵심적인 요소입니다.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-item" onclick="toggleCard(this)">
+                    <div class="card-header">신</div>
+                    <div class="card-body">
+                        <div class="card-body-inner">
+                            <p>인간 세상에 유희적인 흥미를 느끼거나, 고유의 의지로 세상을 관조하며 권능을 부여하는 초월적 존재들입니다. 그 존재 자체로 절대적인 법칙이자 설명이 필요치 않은 절대자들입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하위 페이지: 과거의 발자취 (파랑) -->
+        <div id="sub-blue" class="sub-page">
+            <button class="back-btn" onclick="backToTab1()">← 돌아가기</button>
+            <div class="sub-title-text" style="color:#2c6fbb;">과거의 발자취</div>
+
+            <div class="slider-container" id="history-slider">
+                <div class="slider-viewport">
+                    <div class="slider-track">
+
+                        <div class="slider-slide">
+                            <div class="slide-title-box"><h3>신화 시대</h3></div>
+                            <div class="slide-image-box">
+                                <img src="https://a.gkrwja.org/gdacsite/his/01.png" alt="신화 시대">
+                            </div>
+                            <div class="slide-body-box">
+                                <p>초월자와 필멸자가 한 하늘 아래에 살던 시절.<br>
+                                지상에서는 온갖 종족들이 섞여 살아가고 있었습니다.<br>
+                                신. 신수. 드래곤. 인간. 수인…<br>
+                                그야말로 가능성의 땅이자 화합의 장이었습니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="slider-slide">
+                            <div class="slide-title-box"><h3>신들의 전쟁</h3></div>
+                            <div class="slide-image-box">
+                                <img src="https://a.gkrwja.org/gdacsite/his/02.png" alt="신들의 전쟁">
+                            </div>
+                            <div class="slide-body-box">
+                                <p>모든 초월자가 선하지는 않았습니다.<br>
+                                개념으로부터 신들이 태어났듯이 필멸자들의 감정에서도 신들이 태어났습니다.<br>
+                                일곱 죄악, 일곱 악신. 그리고 악신을 섬기는 추종자들.<br>
+                                세계는 길고도 긴 전쟁에 빠져듭니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="slider-slide">
+                            <div class="slide-title-box"><h3>혼란기</h3></div>
+                            <div class="slide-image-box">
+                                <img src="https://a.gkrwja.org/gdacsite/his/03.png" alt="혼란기">
+                            </div>
+                            <div class="slide-body-box">
+                                <p>전쟁 후. 몇몇 신들은 죽었습니다. 그리고 그보다 훨씬 더 많은 생명들이 죽었습니다.<br>
+                                악신들은 봉인되었고 살아남은 신들은 결정을 내렸습니다.<br>
+                                역사가 반복되지 않도록 모든 신들은 중간계를 떠나 천상으로 올라가기로.</p>
+                            </div>
+                        </div>
+
+                        <div class="slider-slide">
+                            <div class="slide-title-box"><h3>안정기</h3></div>
+                            <div class="slide-image-box">
+                                <img src="https://a.gkrwja.org/gdacsite/his/04.png" alt="안정기">
+                            </div>
+                            <div class="slide-body-box">
+                                <p>인간들 사이에서 영웅이 탄생했습니다. 세상을 통일하고 평화를 가져온 제국의 위대한 첫 황제.<br>
+                                그는 신들에게 간청하여 그들의 힘을 내려받았습니다.<br>
+                                첫 사제의 탄생이었습니다.</p>
+                            </div>
+                        </div>
+
+                        <div class="slider-slide">
+                            <div class="slide-title-box"><h3>현재</h3></div>
+                            <div class="slide-image-box">
+                                <img src="https://a.gkrwja.org/gdacsite/his/05.png" alt="현재">
+                            </div>
+                            <div class="slide-body-box">
+                                <p>사제들을 교육시키고 관리하는 기관, 제립 신성 아카데미.<br>
+                                미래의 신성들이 모이는 이곳은 오늘도 평화롭습니다.<br>
+                                하지만 '폭풍우 치기 전이 가장 고요하다' 라고 하던가요.<br>
+                                어쩌면, 눈으로 보이는 것만이 전부는 아닐지도 모릅니다.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="slider-controls">
+                    <button class="slider-arrow disabled" id="history-prev" onclick="slideMove('history', -1)">◀</button>
+                    <span class="slider-indicator" id="history-indicator">1 / 5</span>
+                    <button class="slider-arrow" id="history-next" onclick="slideMove('history', 1)">▶</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 하위 페이지: 제국과 귀족 (초록) -->
+        <div id="sub-green" class="sub-page">
+            <button class="back-btn" onclick="backToTab1()">← 돌아가기</button>
+            <div class="sub-title-text" style="color:#27864e;">제국과 귀족</div>
+
+            <div class="nobility-layout">
+
+                <div class="nobility-top-row">
+                    <div class="zone-royal">
+                        <div class="zone-label">황 가</div>
+                        <div class="crest-grid">
+                            <div class="crest-item">
+                                <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/01.png" alt="아스테리아 문장">
+                                <span class="crest-name">아스테리아</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="zone-honor">
+                        <div class="zone-label">마 탑</div>
+                        <div class="zone-sublabel">— 공작 —</div>
+                        <div class="crest-grid">
+                            <div class="crest-item">
+                                <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/02.png" alt="카르지메 문장">
+                                <span class="crest-rank">공작</span>
+                                <span class="crest-name">카르지메</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="zone-high">
+                    <div class="zone-label">고위귀족 — 공작 · 후작</div>
+                    <div class="crest-grid">
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/03.png" alt="라스 문장">
+                            <span class="crest-rank">공작</span>
+                            <span class="crest-name">라스</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/04.png" alt="메세드 문장">
+                            <span class="crest-rank">공작</span>
+                            <span class="crest-name">메세드</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/05.png" alt="샤덴 문장">
+                            <span class="crest-rank">공작</span>
+                            <span class="crest-name">샤덴</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/06.png" alt="아이젠 문장">
+                            <span class="crest-rank">공작</span>
+                            <span class="crest-name">아이젠</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/07.png" alt="소드토커 문장">
+                            <span class="crest-rank">후작</span>
+                            <span class="crest-name">소드토커</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/08.png" alt="헬리아 문장">
+                            <span class="crest-rank">후작</span>
+                            <span class="crest-name">헬리아</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="zone-low">
+                    <div class="zone-label">하위귀족 — 백작 · 자작</div>
+                    <div class="crest-grid">
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/09.png" alt="발렌타인 문장">
+                            <span class="crest-rank">백작</span>
+                            <span class="crest-name">발렌타인</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/10.png" alt="티르 문장">
+                            <span class="crest-rank">백작</span>
+                            <span class="crest-name">티르</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/11.png" alt="라포르테 문장">
+                            <span class="crest-rank">자작</span>
+                            <span class="crest-name">라포르테</span>
+                        </div>
+                        <div class="crest-item">
+                            <img class="crest-img" src="https://a.gkrwja.org/gdacsite/novel/12.png" alt="베니 문장">
+                            <span class="crest-rank">자작</span>
+                            <span class="crest-name">베니</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- 탭2: 세력 탐구하기 -->
+        <div id="tab2" class="tab-content">
+            <div class="intro-box">
+                <div class="speaker">— 군주의 신 —</div>
+                <div class="intro-text">
+                    "통치의 기본은 다스릴 사람들에 대해 아는 것.<br>
+                    면밀히 살펴보도록 해라."
+                </div>
+            </div>
+
+            <div class="faction-zone">
+                <div class="faction-label">아카데미 학생</div>
+                <div class="char-grid">
+                    <div class="char-card" onclick="openCharImage('spinel_schaden')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/01.jpg" alt="스피넬 샤덴">
+                        <span class="char-name">스피넬 샤덴</span>
+                        <span class="char-role">소꿉친구</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('rain')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/02.jpg" alt="레인">
+                        <span class="char-name">레인</span>
+                        <span class="char-role">자피로 패밀리 보스</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('iris_asteria')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/03.jpg" alt="아이리스 아스테리아">
+                        <span class="char-name">아이리스 아스테리아</span>
+                        <span class="char-role">제 5황녀</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('lucia_swordtalker')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/04.jpg" alt="루시아 소드토커">
+                        <span class="char-name">루시아 소드토커</span>
+                        <span class="char-role">검성의 손녀</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('lunaire')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/05.jpg" alt="루나이르">
+                        <span class="char-name">루나이르</span>
+                        <span class="char-role">운명의 성녀</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('aurora_tyr')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/06.jpg" alt="오로라 티르">
+                        <span class="char-name">오로라 티르</span>
+                        <span class="char-role">아카데미의 소식통</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('yura_beni')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/07.jpg" alt="유라 베니">
+                        <span class="char-name">유라 베니</span>
+                        <span class="char-role">평범한 여학생</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('sigrun_helia')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/08.jpg" alt="시그룬 헬리아">
+                        <span class="char-name">시그룬 헬리아</span>
+                        <span class="char-role">중증 중2병</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('estia')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/09.jpg" alt="에스티아">
+                        <span class="char-name">에스티아</span>
+                        <span class="char-role">생명의 성녀</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('karen_asteria')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/10.jpg" alt="카렌 아스테리아">
+                        <span class="char-name">카렌 아스테리아</span>
+                        <span class="char-role">제 2황녀</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('leila_valentine')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/11.jpg" alt="레일라 발렌타인">
+                        <span class="char-name">레일라 발렌타인</span>
+                        <span class="char-role">장교 지망생</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('skadi')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/12.jpg" alt="스카디">
+                        <span class="char-name">스카디</span>
+                        <span class="char-role">상식인 발명가</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('ulyssia')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/13.jpg" alt="유리시아">
+                        <span class="char-name">유리시아</span>
+                        <span class="char-role">늑대 신수</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('lifed_asteria')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/14.jpg" alt="리페드 아스테리아">
+                        <span class="char-name">리페드 아스테리아</span>
+                        <span class="char-role">제 1황자</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('gerard_las')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/15.jpg" alt="제라드 라스">
+                        <span class="char-name">제라드 라스</span>
+                        <span class="char-role">라스가 장남</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faction-zone">
+                <div class="faction-label">아카데미 교수</div>
+                <div class="char-grid">
+                    <div class="char-card" onclick="openCharImage('nereus')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/16.jpg" alt="네레우스">
+                        <span class="char-name">네레우스</span>
+                        <span class="char-role">주책 늙은이</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('lapis')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/17.jpg" alt="라피스">
+                        <span class="char-name">라피스</span>
+                        <span class="char-role">꼰대 드래곤 로드</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('ligna')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/18.jpg" alt="리그나">
+                        <span class="char-name">리그나</span>
+                        <span class="char-role">거친 베테랑</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('lethe')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/19.jpg" alt="레테">
+                        <span class="char-name">레테</span>
+                        <span class="char-role">소드 유니온</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('tarco')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/20.jpg" alt="타르코">
+                        <span class="char-name">타르코</span>
+                        <span class="char-role">마탑 프로페서</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faction-zone">
+                <div class="faction-label">아카데미 외부 인물</div>
+                <div class="char-grid">
+                    <div class="char-card" onclick="openCharImage('ariya_karzime')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/21.jpg" alt="아리야 카르지메">
+                        <span class="char-name">아리야 카르지메</span>
+                        <span class="char-role">마탑주</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('digri_mesed')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/22.jpg" alt="디그리 메세드">
+                        <span class="char-name">디그리 메세드</span>
+                        <span class="char-role">메세드 공작</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('nameless_beggar')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/23.jpg" alt="이름없는 거지">
+                        <span class="char-name">이름없는 거지</span>
+                        <span class="char-role">북부의 떠돌이</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('luxuria')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/24.jpg" alt="럭스리아">
+                        <span class="char-name">럭스리아</span>
+                        <span class="char-role">귀족 기숙사 메이드</span>
+                    </div>
+                    <div class="char-card" onclick="openCharImage('serena_torsi')">
+                        <img class="char-portrait" src="https://a.gkrwja.org/gdacsite/pro/25.jpg" alt="세레나 토르시">
+                        <span class="char-name">세레나 토르시</span>
+                        <span class="char-role">전대 운명의 성녀...?</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭3: 아카데미 둘러보기 -->
+        <div id="tab3" class="tab-content">
+            <div class="intro-box">
+                <div class="speaker">— 조화의 신 —</div>
+                <div class="intro-text">
+                    "인간들의 아카데미... 분명 보물이나 값나가는 물건들이 많겠지?"
+                </div>
+            </div>
+
+            <div class="academy-section">
+                <div class="section-heading">학 부</div>
+                <div class="faculty-grid">
+                    <div class="faculty-item">
+                        <img src="https://a.gkrwja.org/gdacsite/ac/01.png" alt="기사학부">
+                        <div class="faculty-label">기사학부</div>
+                    </div>
+                    <div class="faculty-item">
+                        <img src="https://a.gkrwja.org/gdacsite/ac/02.png" alt="마법학부">
+                        <div class="faculty-label">마법학부</div>
+                    </div>
+                    <div class="faculty-item">
+                        <img src="https://a.gkrwja.org/gdacsite/ac/03.png" alt="마공학부">
+                        <div class="faculty-label">마공학부</div>
+                    </div>
+                    <div class="faculty-item">
+                        <img src="https://a.gkrwja.org/gdacsite/ac/04.png" alt="신성학부">
+                        <div class="faculty-label">신성학부</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="academy-section">
+                <div class="section-heading">아카데미 지도</div>
+                <div class="academy-map-wrap">
+                    <img src="https://a.gkrwja.org/gdacsite/ac/05.png" alt="아카데미 지도">
+                </div>
+            </div>
+
+            <div class="academy-section">
+                <div class="section-heading">학사일정</div>
+                <div class="schedule-tables">
+
+                    <div>
+                        <h3>일일 시간표</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>시간</th>
+                                    <th>일정</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>7:00 ~ 9:00</td>
+                                    <td>아침</td>
+                                </tr>
+                                <tr>
+                                    <td>9:00 ~ 12:00</td>
+                                    <td>오전 전공 강의</td>
+                                </tr>
+                                <tr>
+                                    <td>12:00 ~ 13:30</td>
+                                    <td>점심</td>
+                                </tr>
+                                <tr>
+                                    <td>13:30 ~ 15:00</td>
+                                    <td>오후 교양 강의 (선택)</td>
+                                </tr>
+                                <tr>
+                                    <td>15:00 ~ 18:00</td>
+                                    <td>대련 / 훈련 / 연구 등</td>
+                                </tr>
+                                <tr>
+                                    <td>18:00 ~ 19:30</td>
+                                    <td>저녁</td>
+                                </tr>
+                                <tr>
+                                    <td>19:30 ~</td>
+                                    <td>자유시간</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h3>연례행사</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>월</th>
+                                    <th>행사</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="month-cell">3월</td>
+                                    <td class="event-cell">1일 — 개학식<br>4일 — 학기초 순위 결정 대련<br>11일 — 신입생 환영회<br>23일 — 꽃축제</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">4월</td>
+                                    <td class="event-cell">6일 — 체육대회<br>17일 — 중간고사<br>24일 — 중간고사 종료 뒷풀이</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">5월</td>
+                                    <td class="event-cell">2일 — 진로조사 상담<br>15일 — 단체 모의전<br>27일 — 퀴즈경연</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">6월</td>
+                                    <td class="event-cell">17일 — 기말고사 기간<br>24~26일 — 단체 바다여행<br>27일 — 방학식</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">9월</td>
+                                    <td class="event-cell">2일 — 개학식<br>4일 — 학기초 순위 결정 대련<br>13일 — 초청교수 강연<br>22일 — 황실 주관 무도회</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">10월</td>
+                                    <td class="event-cell">5일 — 가을 수확 축제<br>17일 — 중간고사<br>25일 — 문화제</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">11월</td>
+                                    <td class="event-cell">3일 — 단체 유적 견학 및 유물 탐색<br>11일 — 대규모 유물 감정 및 경매<br>22일 — 눈 축제</td>
+                                </tr>
+                                <tr>
+                                    <td class="month-cell">12월</td>
+                                    <td class="event-cell">8일 — 기말고사 기간<br>14~21일 — 송년회<br>27일 — 방학식</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭4: 어둠 속에 도사린 악 -->
+        <div id="tab4" class="tab-content">
+            <div class="intro-box">
+                <div class="speaker">— 형벌의 신 —</div>
+                <div class="intro-text">
+                    "가장 경계하고 조심해야 할 무리다."
+                </div>
+                <div class="spoiler-warning">
+                    주의! 중대 스포일러가 포함되어 있습니다. 직접 플레이하며 알아가보고 싶으신 분들께서는 각 항목들 클릭을 지양해 주세요.
+                </div>
+            </div>
+
+            <div class="evil-token-container">
+                <div class="evil-token-row">
+                    <div class="evil-token" style="background-color: #c0392b;" onclick="openEvilPopup('evil1')">
+                        <span class="token-label">분노</span>
+                    </div>
+                    <div class="evil-token" style="background-color: #f1c40f;" onclick="openEvilPopup('evil2')">
+                        <span class="token-label">나태</span>
+                    </div>
+                </div>
+                <div class="evil-token-row">
+                    <div class="evil-token" style="background-color: #27ae60;" onclick="openEvilPopup('evil3')">
+                        <span class="token-label">식욕</span>
+                    </div>
+                    <div class="evil-token" style="background-color: #3b82f6;" onclick="openEvilPopup('evil4')">
+                        <span class="token-label">오만</span>
+                    </div>
+                    <div class="evil-token" style="background-color: #e91e8c;" onclick="openEvilPopup('evil5')">
+                        <span class="token-label">색욕</span>
+                    </div>
+                </div>
+                <div class="evil-token-row">
+                    <div class="evil-token" style="background-color: #8e44ad;" onclick="openEvilPopup('evil6')">
+                        <span class="token-label">질투</span>
+                    </div>
+                    <div class="evil-token" style="background-color: #e67e22;" onclick="openEvilPopup('evil7')">
+                        <span class="token-label">탐욕</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 탭5: 플레이 팁 및 모드 -->
+        <div id="tab5" class="tab-content">
+            <div class="intro-box">
+                <div class="speaker">— 죽음의 신 —</div>
+                <div class="intro-text">
+                    "제 생각에 저는 이 설명에 어울리지 않는 것 같은데.<br>
+                    뭐, 상관없나요. 실수로라도 틀리면 곤란해지니 부디 유심히 살펴주시길."
+                </div>
+            </div>
+
+            <div class="tip-section-area">
+                <div class="tip-heading">적용 가능한 모드 목록 (공통)</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>모드명</th>
+                            <th>설명</th>
+                            <th>명령어</th>
+                            <th>이모지</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>TS모드</td>
+                            <td class="desc-cell">남캐가 TS됩니다. (의외의 누군가를 만날 수 있을지도?)</td>
+                            <td>!TS모드</td>
+                            <td>♀️</td>
+                        </tr>
+                        <tr>
+                            <td>묘사모드</td>
+                            <td class="desc-cell"><span class="caution-text">*호불호 주의!*</span> 히로인이 정액을 삼켰을 경우 묘사가 강화됩니다. (트림)</td>
+                            <td>!묘사모드</td>
+                            <td>💕</td>
+                        </tr>
+                        <tr>
+                            <td>음란모드</td>
+                            <td class="desc-cell">빠른 어흐어흐</td>
+                            <td>!음란모드</td>
+                            <td>💦</td>
+                        </tr>
+                        <tr>
+                            <td>평범모드</td>
+                            <td class="desc-cell">스토리모드와 모든 설정이 동일하나, 유저가 아카데미에서 좋지 않은 대우를 받고 있다는 부분이 삭제됩니다. 평범한(?) 아카데미 생활을 즐겨보세요.</td>
+                            <td>!평범모드</td>
+                            <td>🧑‍🎓</td>
+                        </tr>
+                        <tr>
+                            <td>커스텀모드</td>
+                            <td class="desc-cell">모든 설정을 마음대로 놓고 시작합니다. 사용은 2회차 이상부터 권장.</td>
+                            <td>!커스텀모드</td>
+                            <td>⚙️</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tip-section-area">
+                <div class="tip-heading">캐릭터 비밀 서사</div>
+                <div class="tip-description">특정 캐릭터의 숨겨진 비밀이나 과거 서사가 추가됩니다. 몇몇 캐릭터와 더 깊은 관계를 맺고 싶으신 분에게 추천합니다. (바베 한정. 에덴은 로어북이 아니라 캐릭터 프롬프트에 들어있습니다.)<br>명령어 : !(캐릭터이름). 예시 : !레인</div>
+                <table class="char-secret-table">
+                    <tbody>
+                        <tr>
+                            <td>스피넬</td>
+                            <td>레인</td>
+                            <td>유리시아</td>
+                            <td>루시아</td>
+                            <td>아이리스</td>
+                        </tr>
+                        <tr>
+                            <td class="empty-row">☀️</td>
+                            <td class="empty-row">🗡️</td>
+                            <td class="empty-row">🐺</td>
+                            <td class="empty-row">⚔️</td>
+                            <td class="empty-row">👀</td>
+                        </tr>
+                        <tr>
+                            <td>스카디</td>
+                            <td>루나이르</td>
+                            <td>에스티아</td>
+                            <td>오로라</td>
+                            <td>카렌</td>
+                        </tr>
+                        <tr>
+                            <td class="empty-row">🛠️</td>
+                            <td class="empty-row">🌕</td>
+                            <td class="empty-row">✝️</td>
+                            <td class="empty-row">☄️</td>
+                            <td class="empty-row">🍷</td>
+                        </tr>
+                        <tr>
+                            <td>시그룬</td>
+                            <td>유라</td>
+                            <td>레일라</td>
+                            <td>제라드</td>
+                            <td>리페드</td>
+                        </tr>
+                        <tr>
+                            <td class="empty-row">🐲</td>
+                            <td class="empty-row">🟪</td>
+                            <td class="empty-row">🪖</td>
+                            <td class="empty-row">📖</td>
+                            <td class="empty-row">🟦</td>
+                        </tr>
+                        <tr>
+                            <td>네레우스</td>
+                            <td>라피스</td>
+                            <td>레테</td>
+                            <td>리그나</td>
+                            <td>타르코</td>
+                        </tr>
+                        <tr>
+                            <td class="empty-row">🧙‍♂️</td>
+                            <td class="empty-row">🍬</td>
+                            <td class="empty-row">🐔</td>
+                            <td class="empty-row">🟥</td>
+                            <td class="empty-row">🧭</td>
+                        </tr>
+                        <tr>
+                            <td>아리야</td>
+                            <td>럭스리아</td>
+                            <td>디그리</td>
+                            <td>세레나</td>
+                            <td>거지</td>
+                        </tr>
+                        <tr>
+                            <td class="empty-row">‼️</td>
+                            <td class="empty-row">🟧</td>
+                            <td class="empty-row">⬛</td>
+                            <td class="empty-row">🟨</td>
+                            <td class="empty-row">🟩</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="tip-extra-notes">
+                <div class="tip-note-item">화폐 단위 : 동화 - 은화(약 1만 원) - 금화 - 백금화. 상위 화폐단위 1은 하위 화폐단위 100과 가치가 같습니다.</div>
+                <div class="tip-note-item">교양 과목은 따로 리스트가 정해져있지는 않습니다. '이런 과목 있으면 재밌겠다~' 생각이 드는 과목을 자유롭게 넣어주세요. (예시 : 로맨스 소설 보기 동아리). 교양이니까 아무것도 안 들으셔도 됩니다.</div>
+                <div class="tip-note-item">뭐 재밌는 일 없나~ 싶으면 오로라에게 가보세요.</div>
+            </div>
+
+        </div>
+
+        <!-- 인물 이미지 오버레이 (토글 지원) -->
+        <div class="char-image-overlay" id="charImageOverlay">
+            <button class="overlay-close" onclick="closeCharImageDirect()">✕</button>
+            <!-- 인물 소개 이미지가 들어가야 함 (2560x1440) -->
+            <img id="charOverlayImg" src="" alt="인물 소개 이미지" onclick="toggleCharImage(event)">
+            <span class="overlay-toggle-hint" id="overlayToggleHint" style="display:none;">클릭하여 이미지 전환</span>
+        </div>
+
+        <!-- 악 토큰 팝업 오버레이 -->
+        <div class="evil-popup-overlay" id="evilPopupOverlay" onclick="closeEvilPopup(event)">
+            <div class="evil-popup" id="evilPopup">
+                <button class="popup-close" onclick="closeEvilPopupDirect()">✕</button>
+                <div class="popup-image-area">
+                    <!-- 악신 이미지가 들어가야 함 -->
+                    <img id="evilPopupImg" src="" alt="악신 이미지">
+                </div>
+                <div class="popup-info-area">
+                    <div class="info-section">
+                        <div class="info-label">죄악</div>
+                        <div class="info-content" id="evilSinContent"></div>
+                    </div>
+                    <div class="info-section">
+                        <div class="info-label">사유</div>
+                        <div class="info-content" id="evilReasonContent"></div>
+                    </div>
+                    <div class="info-section tip-section">
+                        <div class="info-label">공략 추천 포인트</div>
+                        <div class="info-content" id="evilTipContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 푸터 -->
+        <footer>
+            <div class="footer-links">
+                <a href="https://arca.live/b/hjac" target="_blank">아카라이브 개인채널</a>
+                <a href="#">플레이하러 가기</a>
+            </div>
+            <div class="credit">제작자 : 리온</div>
+        </footer>
+
+    </div>
+    <!-- ===== 스크립트 ===== -->
+    <script>
+        function enterSite() {
+            document.getElementById('intro-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+
+        function showTab(tabId, clickedLink) {
+            var tabs = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove('active');
+            }
+            var subs = document.querySelectorAll('.sub-page');
+            for (var i = 0; i < subs.length; i++) {
+                subs[i].classList.remove('active');
+            }
+            var links = document.querySelectorAll('nav a');
+            for (var i = 0; i < links.length; i++) {
+                links[i].classList.remove('active');
+            }
+            document.getElementById(tabId).classList.add('active');
+            clickedLink.classList.add('active');
+        }
+
+        function showSubPage(subId) {
+            document.getElementById('tab1').classList.remove('active');
+            var subs = document.querySelectorAll('.sub-page');
+            for (var i = 0; i < subs.length; i++) {
+                subs[i].classList.remove('active');
+            }
+            document.getElementById(subId).classList.add('active');
+        }
+
+        function backToTab1() {
+            var subs = document.querySelectorAll('.sub-page');
+            for (var i = 0; i < subs.length; i++) {
+                subs[i].classList.remove('active');
+            }
+            document.getElementById('tab1').classList.add('active');
+        }
+
+        function toggleCard(cardElement) {
+            cardElement.classList.toggle('open');
+        }
+
+        /* ===== 슬라이더 ===== */
+        var sliderState = {
+            history: { current: 0, total: 5 }
+        };
+
+        function slideMove(sliderId, direction) {
+            var state = sliderState[sliderId];
+            var newIndex = state.current + direction;
+            if (newIndex < 0 || newIndex >= state.total) return;
+            state.current = newIndex;
+            var container = document.getElementById(sliderId + '-slider');
+            var track = container.querySelector('.slider-track');
+            track.style.transform = 'translateX(-' + (newIndex * 100) + '%)';
+            var indicator = document.getElementById(sliderId + '-indicator');
+            indicator.textContent = (newIndex + 1) + ' / ' + state.total;
+            var prevBtn = document.getElementById(sliderId + '-prev');
+            var nextBtn = document.getElementById(sliderId + '-next');
+            if (newIndex === 0) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+            if (newIndex === state.total - 1) {
+                nextBtn.classList.add('disabled');
+            } else {
+                nextBtn.classList.remove('disabled');
+            }
+        }
+
+        /* ===== 인물 이미지 오버레이 (토글 기능 포함) ===== */
+
+        var charImageData = {
+            /* 이미지 1장만 있는 캐릭터 (toggleable: false) */
+            spinel_schaden:   { img1: 'https://a.gkrwja.org/gdacsite/card/01.png', img2: null, toggleable: false },
+            rain:             { img1: 'https://a.gkrwja.org/gdacsite/card/02.png', img2: null, toggleable: false },
+            iris_asteria:     { img1: 'https://a.gkrwja.org/gdacsite/card/03.png', img2: null, toggleable: false },
+            lucia_swordtalker:{ img1: 'https://a.gkrwja.org/gdacsite/card/04.png', img2: null, toggleable: false },
+            aurora_tyr:       { img1: 'https://a.gkrwja.org/gdacsite/card/06.png', img2: null, toggleable: false },
+            yura_beni:        { img1: 'https://a.gkrwja.org/gdacsite/card/07.png', img2: null, toggleable: false },
+            sigrun_helia:     { img1: 'https://a.gkrwja.org/gdacsite/card/08.png', img2: null, toggleable: false },
+            estia:            { img1: 'https://a.gkrwja.org/gdacsite/card/09.png', img2: null, toggleable: false },
+            karen_asteria:    { img1: 'https://a.gkrwja.org/gdacsite/card/10.png', img2: null, toggleable: false },
+            leila_valentine:  { img1: 'https://a.gkrwja.org/gdacsite/card/11.png', img2: null, toggleable: false },
+            skadi:            { img1: 'https://a.gkrwja.org/gdacsite/card/12.png', img2: null, toggleable: false },
+            ulyssia:          { img1: 'https://a.gkrwja.org/gdacsite/card/13.png', img2: null, toggleable: false },
+            lapis:            { img1: 'https://a.gkrwja.org/gdacsite/card/17.png', img2: null, toggleable: false },
+            lethe:            { img1: 'https://a.gkrwja.org/gdacsite/card/19.png', img2: null, toggleable: false },
+            ariya_karzime:    { img1: 'https://a.gkrwja.org/gdacsite/card/21.png', img2: null, toggleable: false },
+            luxuria:          { img1: 'https://a.gkrwja.org/gdacsite/card/24.png', img2: null, toggleable: false },
+            serena_torsi:     { img1: 'https://a.gkrwja.org/gdacsite/card/25.png', img2: null, toggleable: false },
+
+            /* 이미지 2장 (클릭 토글 가능) */
+            lunaire:          {
+                img1: 'https://a.gkrwja.org/gdacsite/card/05.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/26.png',
+                toggleable: true
+            },
+            gerard_las:       {
+                img1: 'https://a.gkrwja.org/gdacsite/card/15.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/27.png',
+                toggleable: true
+            },
+            digri_mesed:      {
+                img1: 'https://a.gkrwja.org/gdacsite/card/22.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/28.png',
+                toggleable: true
+            },
+            ligna:            {
+                img1: 'https://a.gkrwja.org/gdacsite/card/18.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/29.png',
+                toggleable: true
+            },
+            lifed_asteria:    {
+                img1: 'https://a.gkrwja.org/gdacsite/card/14.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/30.png',
+                toggleable: true
+            },
+            nameless_beggar:  {
+                img1: 'https://a.gkrwja.org/gdacsite/card/23.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/31.png',
+                toggleable: true
+            },
+            tarco:            {
+                img1: 'https://a.gkrwja.org/gdacsite/card/20.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/32.png',
+                toggleable: true
+            },
+            nereus:           {
+                img1: 'https://a.gkrwja.org/gdacsite/card/16.png',
+                img2: 'https://a.gkrwja.org/gdacsite/card/33.png',
+                toggleable: true
+            }
+        };
+
+        var currentCharId = null;
+        var currentCharShowingImg2 = false;
+
+        function openCharImage(charId) {
+            var overlay = document.getElementById('charImageOverlay');
+            var img = document.getElementById('charOverlayImg');
+            var hint = document.getElementById('overlayToggleHint');
+            var data = charImageData[charId];
+
+            currentCharId = charId;
+            currentCharShowingImg2 = false;
+
+            if (data) {
+                img.src = data.img1;
+            } else {
+                img.src = '';
+            }
+            img.alt = charId + ' 소개 이미지';
+
+            if (data && data.toggleable) {
+                hint.style.display = 'block';
+                img.style.cursor = 'pointer';
+            } else {
+                hint.style.display = 'none';
+                img.style.cursor = 'default';
+            }
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function toggleCharImage(event) {
+            event.stopPropagation();
+            if (!currentCharId) return;
+            var data = charImageData[currentCharId];
+            if (!data || !data.toggleable) return;
+
+            var img = document.getElementById('charOverlayImg');
+            if (currentCharShowingImg2) {
+                img.src = data.img1;
+                currentCharShowingImg2 = false;
+            } else {
+                img.src = data.img2;
+                currentCharShowingImg2 = true;
+            }
+        }
+
+        function closeCharImageDirect() {
+            document.getElementById('charImageOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            currentCharId = null;
+            currentCharShowingImg2 = false;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var overlay = document.getElementById('charImageOverlay');
+            overlay.addEventListener('click', function(event) {
+                if (event.target === overlay) {
+                    closeCharImageDirect();
+                }
+            });
+        });
+
+        /* ===== 악 토큰 팝업 ===== */
+        var evilData = {
+            evil1: {
+                sin: '분노',
+                reason: '내 아내와 자식을 무참히 죽인 귀족들을 짓밟아 복수를 이룰 것이다.',
+                tip: '복수는 앗아갈 뿐 잃은 것을 되돌리지 못한다는 것을 깨닫게 해주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/01.png'
+            },
+            evil2: {
+                sin: '나태',
+                reason: '아무리 발버둥쳐도 운명은 변하지 않아. 모든 것은 무의미해.',
+                tip: '미래도 바뀔 수 있다는 것을 희망을 심어주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/02.png'
+            },
+            evil3: {
+                sin: '식욕',
+                reason: '먹는 건 즐거운 것! 좀 먹는게 뭐가 그리 나빠!',
+                tip: '먹는 것 이외의 다른 가치를 찾게 해주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/03.png'
+            },
+            evil4: {
+                sin: '오만',
+                reason: '오직 나만이 황제이자 진정한 지배자가 될 특별한 존재니까.',
+                tip: '온정이라는 것을 알게 해주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/04.png'
+            },
+            evil5: {
+                sin: '색욕',
+                reason: '번식은 지극히 당연한 본능이야. 즐기면 기분까지 좋다구? 뭐... 내 목적은 번식은 아니지만 말이야.',
+                tip: '야스대결에서 털어주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/05.png'
+            },
+            evil6: {
+                sin: '질투',
+                reason: '왜 저들만 특별한 거야?',
+                tip: '자신만의 특별함을 찾게 해주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/06.png'
+            },
+            evil7: {
+                sin: '탐욕',
+                reason: '사랑? 명예? 진정으로 영원한 것은 재물이야.',
+                tip: '모든 것을 가지고 나면 만족할 수 있을지 자문하게 해주기',
+                img: 'https://a.gkrwja.org/gdacsite/bd/07.png'
+            }
+        };
+
+        function openEvilPopup(evilId) {
+            var overlay = document.getElementById('evilPopupOverlay');
+            var img = document.getElementById('evilPopupImg');
+            var data = evilData[evilId];
+            img.src = data.img;
+            img.alt = data.sin + ' 악신 이미지';
+            document.getElementById('evilSinContent').textContent = data.sin;
+            document.getElementById('evilReasonContent').textContent = data.reason;
+            document.getElementById('evilTipContent').textContent = data.tip;
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEvilPopup(event) {
+            if (event.target === document.getElementById('evilPopupOverlay')) {
+                document.getElementById('evilPopupOverlay').classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function closeEvilPopupDirect() {
+            document.getElementById('evilPopupOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    </script>
+
+</body>
+</html>
